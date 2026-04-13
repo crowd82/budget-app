@@ -9,6 +9,7 @@ import AddModal from '@/app/components/AddModal';
 import HomePage from '@/app/components/HomePage';
 import StatsPage from '@/app/components/StatsPage';
 import HistoryPage from '@/app/components/HistoryPage';
+import CherryBlossom from '@/app/components/CherryBlossom';
 
 export default function Page() {
   const [page, setPage] = useState<PageType>('home');
@@ -32,6 +33,9 @@ export default function Page() {
       {/* 배경 오로라 */}
       <div className="aurora-1" />
       <div className="aurora-2" />
+
+      {/* 벚꽃 */}
+      <CherryBlossom />
 
       {/* 최대 너비 래퍼 */}
       <div className="relative max-w-[420px] mx-auto min-h-screen">
