@@ -28,38 +28,49 @@ export default function Page() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-100">
-      <Header
-        monthLabel={monthLabel}
-        income={income}
-        expense={expense}
-        onPrev={() => changeMonth(-1)}
-        onNext={() => changeMonth(1)}
-      />
+    <div className="min-h-screen" style={{ background: '#080812' }}>
+      {/* 배경 오로라 */}
+      <div className="aurora-1" />
+      <div className="aurora-2" />
 
-      <div className="-mt-9 bg-white rounded-t-3xl px-4 pt-5 pb-24 min-h-[60vh]">
-        {page === 'home' && (
-          <HomePage txs={monthTxs} income={income} expense={expense} onDelete={deleteTransaction} />
-        )}
-        {page === 'stats' && (
-          <StatsPage transactions={transactions} currentMonth={currentMonth} />
-        )}
-        {page === 'history' && (
-          <HistoryPage txs={monthTxs} onDelete={deleteTransaction} onClearAll={clearAll} />
-        )}
+      {/* 최대 너비 래퍼 */}
+      <div className="relative max-w-[420px] mx-auto min-h-screen">
+        <Header
+          monthLabel={monthLabel}
+          income={income}
+          expense={expense}
+          onPrev={() => changeMonth(-1)}
+          onNext={() => changeMonth(1)}
+        />
+
+        <div className="px-4 pb-28">
+          {page === 'home' && (
+            <HomePage txs={monthTxs} income={income} expense={expense} onDelete={deleteTransaction} />
+          )}
+          {page === 'stats' && (
+            <StatsPage transactions={transactions} currentMonth={currentMonth} />
+          )}
+          {page === 'history' && (
+            <HistoryPage txs={monthTxs} onDelete={deleteTransaction} onClearAll={clearAll} />
+          )}
+        </div>
+
+        {/* FAB */}
+        <button
+          onClick={() => setModalOpen(true)}
+          className="fixed bottom-20 right-4 w-[52px] h-[52px] rounded-full text-[#080812] text-2xl font-bold flex items-center justify-center z-50 transition active:scale-95"
+          style={{
+            background: 'linear-gradient(135deg, #00f5d4, #a78bfa)',
+            boxShadow: '0 0 20px rgba(0,245,212,0.35), 0 4px 16px rgba(0,0,0,0.4)',
+          }}
+          aria-label="내역 추가"
+        >
+          ＋
+        </button>
+
+        <BottomNav current={page} onChange={setPage} />
+        <AddModal open={modalOpen} onClose={() => setModalOpen(false)} onAdd={addTransaction} />
       </div>
-
-      {/* FAB */}
-      <button
-        onClick={() => setModalOpen(true)}
-        className="fixed bottom-20 right-4 w-[52px] h-[52px] bg-blue-500 hover:bg-blue-600 text-white rounded-full shadow-lg shadow-blue-300 text-2xl flex items-center justify-center z-50 transition"
-        aria-label="내역 추가"
-      >
-        ＋
-      </button>
-
-      <BottomNav current={page} onChange={setPage} />
-      <AddModal open={modalOpen} onClose={() => setModalOpen(false)} onAdd={addTransaction} />
     </div>
   );
 }

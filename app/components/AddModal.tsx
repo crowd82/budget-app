@@ -36,57 +36,79 @@ export default function AddModal({ open, onClose, onAdd }: AddModalProps) {
 
   return (
     <div
-      className="fixed inset-0 bg-black/45 z-[200] flex items-end justify-center"
+      className="fixed inset-0 z-[200] flex items-end justify-center"
+      style={{ background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(4px)' }}
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="bg-white rounded-t-3xl p-6 w-full max-w-[420px] pb-10 animate-slide-up">
+      <div className="w-full max-w-[420px] animate-slide-up"
+        style={{
+          background: 'rgba(13,8,32,0.95)',
+          backdropFilter: 'blur(40px)',
+          borderTop: '1px solid rgba(255,255,255,0.1)',
+          borderRadius: '28px 28px 0 0',
+          padding: '24px 20px 48px',
+        }}
+      >
         {/* 핸들 */}
-        <div className="w-10 h-1 rounded-full bg-gray-200 mx-auto mb-5" />
-        <h2 className="text-lg font-bold text-center mb-5">내역 추가</h2>
+        <div className="w-10 h-1 rounded-full bg-white/10 mx-auto mb-6" />
+        <h2 className="text-base font-bold text-center mb-5 text-white tracking-wide">
+          새 내역 추가
+        </h2>
 
         {/* 수입/지출 토글 */}
-        <div className="flex bg-gray-100 rounded-xl p-1 mb-4">
-          {(['income', 'expense'] as TransactionType[]).map(t => (
-            <button
-              key={t}
-              onClick={() => setType(t)}
-              className={`flex-1 py-2.5 rounded-[9px] text-sm font-semibold transition-all
-                ${type === t
-                  ? t === 'income'
-                    ? 'bg-white text-emerald-600 shadow-sm'
-                    : 'bg-white text-red-500 shadow-sm'
-                  : 'text-gray-400'}`}
-            >
-              {t === 'income' ? '수입' : '지출'}
-            </button>
-          ))}
+        <div className="flex gap-2 mb-5 p-1 rounded-2xl" style={{ background: 'rgba(255,255,255,0.05)' }}>
+          {(['income', 'expense'] as TransactionType[]).map(t => {
+            const active = type === t;
+            const isIncome = t === 'income';
+            return (
+              <button
+                key={t}
+                onClick={() => setType(t)}
+                className={`flex-1 py-3 rounded-xl text-sm font-semibold transition-all ${
+                  active
+                    ? isIncome
+                      ? 'text-cyan-300'
+                      : 'text-pink-300'
+                    : 'text-slate-600'
+                }`}
+                style={active ? {
+                  background: isIncome
+                    ? 'rgba(0,245,212,0.12)'
+                    : 'rgba(244,114,182,0.12)',
+                  border: `1px solid ${isIncome ? 'rgba(0,245,212,0.25)' : 'rgba(244,114,182,0.25)'}`,
+                } : {}}
+              >
+                {t === 'income' ? '+ 수입' : '− 지출'}
+              </button>
+            );
+          })}
         </div>
 
-        {/* 항목 */}
-        <label className="block text-xs font-semibold text-gray-400 mb-1.5">항목</label>
+        {/* 입력 필드 */}
+        <label className="block text-[11px] font-semibold text-slate-500 mb-1.5 tracking-widest uppercase">항목</label>
         <input
-          className="w-full border border-gray-200 rounded-xl px-3.5 py-3 text-sm outline-none focus:border-blue-400 mb-3"
+          className="dark-input mb-4"
           placeholder="예: 월급, 점심식사"
           value={desc}
           onChange={e => setDesc(e.target.value)}
         />
 
-        <div className="flex gap-2.5 mb-3">
+        <div className="flex gap-3 mb-4">
           <div className="flex-1">
-            <label className="block text-xs font-semibold text-gray-400 mb-1.5">금액 (원)</label>
+            <label className="block text-[11px] font-semibold text-slate-500 mb-1.5 tracking-widest uppercase">금액</label>
             <input
               type="number"
               inputMode="numeric"
-              className="w-full border border-gray-200 rounded-xl px-3.5 py-3 text-sm outline-none focus:border-blue-400"
+              className="dark-input"
               placeholder="0"
               value={amount}
               onChange={e => setAmount(e.target.value)}
             />
           </div>
           <div className="flex-1">
-            <label className="block text-xs font-semibold text-gray-400 mb-1.5">카테고리</label>
+            <label className="block text-[11px] font-semibold text-slate-500 mb-1.5 tracking-widest uppercase">카테고리</label>
             <select
-              className="w-full border border-gray-200 rounded-xl px-3.5 py-3 text-sm outline-none focus:border-blue-400 bg-white"
+              className="dark-input"
               value={category}
               onChange={e => setCategory(e.target.value)}
             >
@@ -97,18 +119,21 @@ export default function AddModal({ open, onClose, onAdd }: AddModalProps) {
           </div>
         </div>
 
-        {/* 날짜 */}
-        <label className="block text-xs font-semibold text-gray-400 mb-1.5">날짜</label>
+        <label className="block text-[11px] font-semibold text-slate-500 mb-1.5 tracking-widest uppercase">날짜</label>
         <input
           type="date"
-          className="w-full border border-gray-200 rounded-xl px-3.5 py-3 text-sm outline-none focus:border-blue-400 mb-5"
+          className="dark-input mb-6"
           value={date}
           onChange={e => setDate(e.target.value)}
         />
 
         <button
           onClick={handleSubmit}
-          className="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-4 rounded-xl text-base transition"
+          className="w-full py-4 rounded-2xl font-bold text-sm text-[#080812] tracking-wide transition-all active:scale-[0.98]"
+          style={{
+            background: 'linear-gradient(135deg, #00f5d4 0%, #a78bfa 100%)',
+            boxShadow: '0 0 24px rgba(0,245,212,0.25)',
+          }}
         >
           추가하기
         </button>

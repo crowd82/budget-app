@@ -11,56 +11,87 @@ interface Props {
 }
 
 export default function HomePage({ txs, income, expense, onDelete }: Props) {
-  // 지출 카테고리 집계
   const catData = EXPENSE_CATEGORIES.map((cat, i) => ({
     ...cat,
     color: CHART_COLORS[i],
-    sum: txs.filter(t => t.type === 'expense' && t.category === cat.name).reduce((s, t) => s + t.amount, 0),
+    sum: txs.filter(t => t.type === 'expense' && t.category === cat.name)
+           .reduce((s, t) => s + t.amount, 0),
   })).filter(d => d.sum > 0).sort((a, b) => b.sum - a.sum).slice(0, 5);
 
   const recent = txs.slice(0, 5);
+  const savingRate = income > 0 ? Math.max(0, Math.round((income - expense) / income * 100)) : 0;
 
   return (
-    <div>
-      {/* 요약 카드 */}
-      <div className="flex gap-3 mb-5">
-        <div className="flex-1 bg-emerald-50 rounded-2xl p-4">
-          <p className="text-xs text-gray-500 mb-1.5">💰 수입</p>
-          <p className="text-lg font-bold text-emerald-700">{fmt(income)}</p>
+    <div className="animate-fade-in">
+      {/* 벤토 그리드 — 상단 카드 */}
+      <div className="grid grid-cols-2 gap-3 mb-4">
+        {/* 수입 카드 */}
+        <div className="glass rounded-2xl p-4" style={{ border: '1px solid rgba(0,245,212,0.12)' }}>
+          <p className="text-[10px] text-slate-500 tracking-widest uppercase mb-2">Income</p>
+          <p className="text-lg font-black text-cyan-400 leading-tight">{fmt(income)}</p>
+          <div className="mt-2 w-8 h-0.5 rounded-full" style={{ background: 'linear-gradient(90deg,#00f5d4,transparent)' }} />
         </div>
-        <div className="flex-1 bg-red-50 rounded-2xl p-4">
-          <p className="text-xs text-gray-500 mb-1.5">💸 지출</p>
-          <p className="text-lg font-bold text-red-500">{fmt(expense)}</p>
+        {/* 지출 카드 */}
+        <div className="glass rounded-2xl p-4" style={{ border: '1px solid rgba(244,114,182,0.12)' }}>
+          <p className="text-[10px] text-slate-500 tracking-widest uppercase mb-2">Expense</p>
+          <p className="text-lg font-black text-pink-400 leading-tight">{fmt(expense)}</p>
+          <div className="mt-2 w-8 h-0.5 rounded-full" style={{ background: 'linear-gradient(90deg,#f472b6,transparent)' }} />
+        </div>
+      </div>
+
+      {/* 저축률 카드 */}
+      <div className="glass rounded-2xl p-4 mb-4" style={{ border: '1px solid rgba(167,139,250,0.12)' }}>
+        <div className="flex justify-between items-center mb-3">
+          <p className="text-[10px] text-slate-500 tracking-widest uppercase">Saving Rate</p>
+          <p className="text-2xl font-black" style={{
+            background: 'linear-gradient(135deg,#a78bfa,#00f5d4)',
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+          }}>{savingRate}%</p>
+        </div>
+        <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
+          <div
+            className="h-full rounded-full transition-all duration-700"
+            style={{
+              width: `${savingRate}%`,
+              background: 'linear-gradient(90deg, #a78bfa, #00f5d4)',
+              boxShadow: '0 0 10px rgba(0,245,212,0.4)',
+            }}
+          />
         </div>
       </div>
 
       {/* 지출 카테고리 */}
-      <p className="text-sm font-bold text-gray-800 mb-3">지출 카테고리</p>
+      <p className="text-[10px] text-slate-500 tracking-widest uppercase mb-3">Spending</p>
       {catData.length === 0 ? (
-        <p className="text-sm text-gray-300 text-center py-5">지출 내역이 없습니다.</p>
+        <p className="text-sm text-slate-700 text-center py-5">지출 내역이 없습니다.</p>
       ) : (
-        <div className="flex flex-col gap-3.5 mb-6">
-          {catData.map(cat => {
+        <div className="glass rounded-2xl p-4 mb-4 flex flex-col gap-4">
+          {catData.map((cat, idx) => {
             const pct = expense ? Math.round(cat.sum / expense * 100) : 0;
+            const neonColors = ['#00f5d4','#a78bfa','#f472b6','#fb923c','#34d399'];
+            const color = neonColors[idx] ?? cat.color;
             return (
               <div key={cat.name}>
-                <div className="flex justify-between items-center mb-1.5">
-                  <div className="flex items-center gap-2 text-sm">
-                    <div className="w-7 h-7 rounded-lg flex items-center justify-center text-base"
-                      style={{ background: cat.color + '22' }}>
-                      {cat.icon}
-                    </div>
-                    {cat.name}
+                <div className="flex justify-between items-center mb-2">
+                  <div className="flex items-center gap-2">
+                    <span className="text-base">{cat.icon}</span>
+                    <span className="text-sm text-slate-300">{cat.name}</span>
                   </div>
-                  <div className="text-sm font-semibold text-gray-400">
-                    {fmt(cat.sum)}{' '}
-                    <span className="text-xs text-gray-300">{pct}%</span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-bold" style={{ color }}>{pct}%</span>
+                    <span className="text-xs text-slate-500">{fmt(cat.sum)}</span>
                   </div>
                 </div>
-                <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                <div className="h-1 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
                   <div
-                    className="h-full rounded-full transition-all duration-500"
-                    style={{ width: `${pct}%`, background: cat.color }}
+                    className="h-full rounded-full"
+                    style={{
+                      width: `${pct}%`,
+                      background: color,
+                      boxShadow: `0 0 8px ${color}88`,
+                      transition: 'width 0.6s cubic-bezier(0.34,1.56,0.64,1)',
+                    }}
                   />
                 </div>
               </div>
@@ -70,13 +101,13 @@ export default function HomePage({ txs, income, expense, onDelete }: Props) {
       )}
 
       {/* 최근 거래 */}
-      <p className="text-sm font-bold text-gray-800 mb-1">최근 거래</p>
+      <p className="text-[10px] text-slate-500 tracking-widest uppercase mb-3">Recent</p>
       {recent.length === 0 ? (
-        <p className="text-sm text-gray-300 text-center py-8">내역이 없습니다.</p>
+        <p className="text-sm text-slate-700 text-center py-8">내역이 없습니다.</p>
       ) : (
-        <div>
+        <div className="glass rounded-2xl px-4">
           {recent.map(tx => (
-            <TransactionItem key={tx.id} tx={tx} showDelete={false} onDelete={onDelete} />
+            <TransactionItem key={tx.id} tx={tx} showDelete={false} />
           ))}
         </div>
       )}
